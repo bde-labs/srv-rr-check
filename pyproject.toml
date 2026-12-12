@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "srv-rr-check"
+version = "0.1.0"
+description = "Reports whether one saved DNS SRV line has a legal priority, weight, port, and target."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+dependencies = []
+keywords = ["srv", "dns", "rfc2782", "service", "port", "target", "validator", "cli"]
+
+[project.scripts]
+srv-rr-check = "srv_rr_check.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/bde-labs/srv-rr-check"
+Repository = "https://github.com/bde-labs/srv-rr-check"
+Issues = "https://github.com/bde-labs/srv-rr-check/issues"
+
+[tool.setuptools]
+packages = ["srv_rr_check"]

@@ -1,0 +1,6 @@
+#!/usr/bin/env python3
+import sys
+
+from srv_rr_check.cli import main
+
+sys.exit(main())

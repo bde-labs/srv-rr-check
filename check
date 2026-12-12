@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")"
+python3 -B -m unittest discover -s tests
+python3 -B - <<'PY'
+import os
+import subprocess
+import sys
+
+for root, dirs, files in os.walk('.', followlinks=False):
+    for name in dirs + files:
+        path = os.path.join(root, name)
+        if os.path.islink(path):
+            raise SystemExit('symlink: ' + path)
+    if root == '.' and '.git' in dirs:
+        dirs.remove('.git')
+    for name in files:
+        path = os.path.join(root, name)
+        with open(path, 'rb') as source:
+            data = source.read()
+        if b'\0' in data:
+            raise SystemExit('NUL: ' + path)
+        try:
+            data.decode('utf-8')
+        except UnicodeDecodeError:
+            raise SystemExit('invalid UTF-8: ' + path)
+
+for sample, expected, status in (
+    ('clean.txt', b'priority: 10\nweight: 0\nport: 443\ntarget: desk.internal.\n', 0),
+    ('failing.txt', b'error bad-shape\n', 1),
+):
+    for module in ('srv_rr_check', 'srv_rr_check.cli'):
+        result = subprocess.run([sys.executable, '-B', '-m', module, 'samples/' + sample],
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        if (result.returncode, result.stdout, result.stderr) != (status, expected, b''):
+            raise SystemExit('sample mismatch: ' + module + ' ' + sample)
+PY
